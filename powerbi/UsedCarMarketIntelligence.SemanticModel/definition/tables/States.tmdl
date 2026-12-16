@@ -1,0 +1,72 @@
+table States
+	lineageTag: a9c849b2-d20d-54c3-b496-efeffaf8d61a
+
+	column state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state
+		lineageTag: 3127d468-1e0b-5274-a95e-f06636c2f612
+
+	column vahan_registration_count
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: vahan_registration_count
+		lineageTag: 7eec4712-60c7-5421-a503-3ad34c9cf42d
+
+	column registration_share_pct
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: registration_share_pct
+		lineageTag: c8476d4f-0a3b-5f11-95e2-b20af9b472ed
+
+	column matched_car_registration_count
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: matched_car_registration_count
+		lineageTag: e7cf6778-a4be-5e9b-8b7f-42b146b0da3d
+
+	column pricing_attractiveness_proxy
+		dataType: double
+		formatString: ₹#,0
+		summarizeBy: none
+		sourceColumn: pricing_attractiveness_proxy
+		lineageTag: 60ce82b8-5512-58ba-913d-95b998bc74cb
+
+	column car_registration_coverage_pct
+		dataType: double
+		summarizeBy: none
+		sourceColumn: car_registration_coverage_pct
+		lineageTag: 94375a37-7a9d-568b-b77c-c31bd3dfcc40
+
+	column matched_car_registration_count_score
+		dataType: double
+		summarizeBy: none
+		sourceColumn: matched_car_registration_count_score
+		lineageTag: 6185647b-7e22-51b4-8847-1a8e78f45ea4
+
+	column pricing_attractiveness_proxy_score
+		dataType: double
+		summarizeBy: none
+		sourceColumn: pricing_attractiveness_proxy_score
+		lineageTag: b968cdad-fe62-5b5f-988f-a376faea9bb3
+
+	column expansion_score
+		dataType: double
+		summarizeBy: none
+		sourceColumn: expansion_score
+		lineageTag: cd5adfb8-4c3f-5da8-84f4-23de6bbb3c53
+
+	partition States = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectRoot & "outputs\reproduced\expansion_opportunity_snapshot.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Promoted, {{"Expansion Opportunity Score", "expansion_score"}}),
+				    Selected = Table.SelectColumns(Renamed, {"state", "vahan_registration_count", "registration_share_pct", "matched_car_registration_count", "pricing_attractiveness_proxy", "car_registration_coverage_pct", "matched_car_registration_count_score", "pricing_attractiveness_proxy_score", "expansion_score"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"state", type text}, {"vahan_registration_count", Int64.Type}, {"registration_share_pct", type number}, {"matched_car_registration_count", Int64.Type}, {"pricing_attractiveness_proxy", type number}, {"car_registration_coverage_pct", type number}, {"matched_car_registration_count_score", type number}, {"pricing_attractiveness_proxy_score", type number}, {"expansion_score", type number}}, "en-US")
+				in
+				    Typed

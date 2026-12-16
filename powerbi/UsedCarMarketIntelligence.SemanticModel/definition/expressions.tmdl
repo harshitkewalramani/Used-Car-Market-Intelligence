@@ -1,0 +1,4 @@
+expression ProjectRoot = "C:\Used-Car-Market-Intelligence\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 934c5de4-cf55-52c8-ba4e-b4933144b1c4
+
+	annotation PBI_ResultType = Text

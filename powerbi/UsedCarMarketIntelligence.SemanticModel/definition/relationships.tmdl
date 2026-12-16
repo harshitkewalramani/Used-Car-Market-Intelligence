@@ -1,0 +1,27 @@
+relationship 27a7fa2f-49ac-5b9d-8032-2a278b72c3a8
+	fromColumn: Listings.brand
+	toColumn: DimBrand.brand
+
+relationship 5210518f-21b8-5352-8fb9-09245372ec85
+	fromColumn: Segments.brand
+	toColumn: DimBrand.brand
+
+relationship 21041484-b6e4-5441-96ec-739d8b3e3294
+	fromColumn: Retention.brand
+	toColumn: DimBrand.brand
+
+relationship 18a660f8-39e5-52af-b6d5-d4bc3d808e8e
+	fromColumn: Listings.fuel_type
+	toColumn: DimFuel.fuel_type
+
+relationship 5ba2387b-6267-540b-b056-a8fb82cdd4ed
+	fromColumn: Segments.fuel_type
+	toColumn: DimFuel.fuel_type
+
+relationship fbf99e31-969b-503f-a865-fcfee968c408
+	fromColumn: Listings.age_band
+	toColumn: DimAgeBand.age_band
+
+relationship 393088f1-fd9b-5003-aa2c-8da0f0aa7e43
+	fromColumn: Segments.age_band
+	toColumn: DimAgeBand.age_band

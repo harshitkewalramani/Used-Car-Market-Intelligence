@@ -1,0 +1,81 @@
+table PriceModels
+	lineageTag: 85b4ac46-2f93-583e-a983-9124993e665c
+
+	column model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model
+		lineageTag: ef1688bf-a5c3-5122-ba1a-b9ba3438ca0e
+
+	column target
+		dataType: string
+		summarizeBy: none
+		sourceColumn: target
+		lineageTag: c50bd07b-63f8-55e3-9b01-36332bf08f25
+
+	column baseline_mae
+		dataType: double
+		summarizeBy: none
+		sourceColumn: baseline_mae
+		lineageTag: 5651bc30-f83f-5a92-81a2-f13720f3a74b
+
+	column baseline_rmse
+		dataType: double
+		summarizeBy: none
+		sourceColumn: baseline_rmse
+		lineageTag: 30b03955-2706-594b-8de8-193c17ff5e4f
+
+	column baseline_r2
+		dataType: double
+		summarizeBy: none
+		sourceColumn: baseline_r2
+		lineageTag: 4a400500-cbe6-5435-bed9-1546a57b18fe
+
+	column mae
+		dataType: double
+		formatString: ₹#,0
+		summarizeBy: none
+		sourceColumn: mae
+		lineageTag: 2d75a1b0-0690-52bf-9e65-826ac08e1ce6
+
+	column rmse
+		dataType: double
+		formatString: ₹#,0
+		summarizeBy: none
+		sourceColumn: rmse
+		lineageTag: 941e3aae-859d-51b9-bf4f-5839dfe07b49
+
+	column r2
+		dataType: double
+		formatString: 0.000
+		summarizeBy: none
+		sourceColumn: r2
+		lineageTag: 2211665c-7cbe-5cab-bf21-d96989dba227
+
+	column mae_improvement_pct
+		dataType: double
+		summarizeBy: none
+		sourceColumn: mae_improvement_pct
+		lineageTag: d0f60ed2-d3dc-5f81-9a62-8aed2f17061c
+
+	column rmse_improvement_pct
+		dataType: double
+		summarizeBy: none
+		sourceColumn: rmse_improvement_pct
+		lineageTag: d3e9d139-11db-58ee-aefe-6b240d59d542
+
+	partition PriceModels = m
+		mode: import
+		source =
+				let
+				    Read = (file as text, target as text) =>
+				        let
+				            Source = Csv.Document(File.Contents(ProjectRoot & file), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				            Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				            Tagged = Table.AddColumn(Promoted, "target", each target, type text)
+				        in
+				            Tagged,
+				    Combined = Table.Combine({Read("outputs\reproduced\price_model_raw.csv", "Raw price"), Read("outputs\reproduced\price_model_log_target.csv", "Log price (sensitivity)")}),
+				    Typed = Table.TransformColumnTypes(Combined, {{"model", type text}, {"target", type text}, {"baseline_mae", type number}, {"baseline_rmse", type number}, {"baseline_r2", type number}, {"mae", type number}, {"rmse", type number}, {"r2", type number}, {"mae_improvement_pct", type number}, {"rmse_improvement_pct", type number}}, "en-US")
+				in
+				    Typed

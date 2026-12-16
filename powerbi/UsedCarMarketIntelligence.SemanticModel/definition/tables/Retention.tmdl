@@ -1,0 +1,69 @@
+table Retention
+	lineageTag: f94d5e99-b586-5656-969a-df8b49283f27
+
+	column brand
+		dataType: string
+		summarizeBy: none
+		sourceColumn: brand
+		lineageTag: 7e7bef26-6be4-526b-b7e6-2d6138a38baf
+
+	column younger_age_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: younger_age_band
+		lineageTag: c554bff5-4893-5640-9663-c74fb702755d
+
+	column older_age_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: older_age_band
+		lineageTag: f7db301a-d865-5ba1-8052-3fa60a22e323
+
+	column younger_n
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: younger_n
+		lineageTag: 1534bd39-1a8e-52d2-ba25-0046e01ef93e
+
+	column older_n
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: older_n
+		lineageTag: 5978ac8e-a482-521c-95b9-bd1230f89921
+
+	column younger_median
+		dataType: double
+		summarizeBy: none
+		sourceColumn: younger_median
+		lineageTag: 7acdd02e-92ca-5a57-b529-965a15108a7f
+
+	column older_median
+		dataType: double
+		summarizeBy: none
+		sourceColumn: older_median
+		lineageTag: ebe1b84f-9229-5e40-8e22-cdf356e8adce
+
+	column retention_proxy
+		dataType: double
+		summarizeBy: none
+		sourceColumn: retention_proxy
+		lineageTag: ae7f9566-0864-5945-95ff-4973e792dbd6
+
+	column age_step
+		dataType: string
+		summarizeBy: none
+		sourceColumn: age_step
+		lineageTag: c6d74f50-d448-5130-8dbf-1659498bc9a4
+
+	partition Retention = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectRoot & "outputs\reproduced\retention_analysis.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Promoted, {{"Observed Price Retention Proxy", "retention_proxy"}}),
+				    Selected = Table.SelectColumns(Renamed, {"brand", "younger_age_band", "older_age_band", "younger_n", "older_n", "younger_median", "older_median", "retention_proxy"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"brand", type text}, {"younger_age_band", type text}, {"older_age_band", type text}, {"younger_n", Int64.Type}, {"older_n", Int64.Type}, {"younger_median", type number}, {"older_median", type number}, {"retention_proxy", type number}}, "en-US"),
+				    Labelled = Table.AddColumn(Typed, "age_step", each [brand] & ": " & [younger_age_band] & " to " & [older_age_band], type text)
+				in
+				    Labelled

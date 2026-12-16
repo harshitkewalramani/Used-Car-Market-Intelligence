@@ -1,0 +1,173 @@
+table KPI
+	lineageTag: cc89fabb-8e02-52ec-85dd-510b55e98479
+
+	measure 'Total Listings' = COUNTROWS ( Listings )
+		formatString: #,0
+		displayFolder: 1 Market
+		lineageTag: 5f66684d-299a-526b-b600-381a37ecb046
+
+	measure 'Median Selling Price' = MEDIAN ( Listings[selling_price] )
+		formatString: ₹#,0
+		displayFolder: 1 Market
+		lineageTag: abacbee3-f647-53de-9487-515a3b7c0fed
+
+	/// Median price shown only where at least 30 listings support it.
+	measure 'Median Price 30+ Listings' = IF ( [Total Listings] >= 30, [Median Selling Price] )
+		formatString: ₹#,0
+		displayFolder: 1 Market
+		lineageTag: 21e981a7-fd4e-5b7a-a4b5-386356058a8f
+
+	measure 'Average Vehicle Age' = AVERAGE ( Listings[vehicle_age] )
+		formatString: 0.0
+		displayFolder: 1 Market
+		lineageTag: 75518a38-abab-5a9b-81e6-19cf4351b32e
+
+	measure 'Brands Listed' = DISTINCTCOUNT ( Listings[brand] )
+		formatString: #,0
+		displayFolder: 1 Market
+		lineageTag: 4fb76d07-44f0-5600-865c-bc222f65d039
+
+	measure 'Dealer Listing Share' = DIVIDE ( CALCULATE ( [Total Listings], Listings[seller_type] <> "Individual" ), [Total Listings] )
+		formatString: 0.0%
+		displayFolder: 1 Market
+		lineageTag: c6012636-3da6-5da8-be2e-358aeaa7871d
+
+	measure 'Listings Top 10 Brands' =
+			VAR r = RANKX ( ALLSELECTED ( DimBrand[brand] ), [Total Listings], , DESC, DENSE )
+			RETURN IF ( r <= 10 && [Total Listings] > 0, [Total Listings] )
+		formatString: #,0
+		displayFolder: 1 Market
+		lineageTag: 1c40d857-a745-59b7-930a-31fea25fc209
+
+	/// Vehicle registrations in the undated Vahan snapshot; a directional proxy, not used-car sales.
+	measure 'Vahan Registrations' = SUM ( States[vahan_registration_count] )
+		formatString: #,0
+		displayFolder: 1 Market
+		lineageTag: 66fd3ce1-6ba3-5724-a423-7c36c4bc82fc
+
+	measure 'Registrations Top 10 States' =
+			VAR r = RANKX ( ALL ( States[state] ), [Vahan Registrations], , DESC, DENSE )
+			RETURN IF ( r <= 10, [Vahan Registrations] )
+		formatString: #,0
+		displayFolder: 1 Market
+		lineageTag: 2688024b-442e-5422-bbd4-9edfb9b0e2b2
+
+	measure 'Eligible Segments' = COUNTROWS ( Segments )
+		formatString: #,0
+		displayFolder: 2 Inventory
+		lineageTag: 91e5674c-ec05-5689-9b73-6ceabe02aa3c
+
+	/// Inventory attractiveness score (0-100) as calculated by scripts/reproduce.py.
+	measure 'Segment Score' = MAX ( Segments[attractiveness_score] )
+		formatString: 0.00
+		displayFolder: 2 Inventory
+		lineageTag: c84f479b-ba56-5e9f-975f-294dfa28727a
+
+	measure 'Top Segment' =
+			VAR t = TOPN ( 1, Segments, Segments[attractiveness_score], DESC )
+			RETURN MAXX ( t, Segments[segment] )
+		displayFolder: 2 Inventory
+		lineageTag: 3edf75a4-8ee4-5f95-9eba-5faabfe9e6e7
+
+	measure 'Average Segment Score' = AVERAGE ( Segments[attractiveness_score] )
+		formatString: 0.00
+		displayFolder: 2 Inventory
+		lineageTag: 5e4cb7e2-ed91-5a30-8d04-81fd8c0eef52
+
+	measure 'Green Segments' = CALCULATE ( COUNTROWS ( Segments ), Segments[priority] = "Green" )
+		formatString: #,0
+		displayFolder: 2 Inventory
+		lineageTag: ef0b8dd1-ba77-5035-b4bb-3f7cfe799948
+
+	measure 'Top 10 Segment Score' =
+			VAR r = RANKX ( ALLSELECTED ( Segments[segment] ), [Segment Score], , DESC, DENSE )
+			RETURN IF ( r <= 10, [Segment Score] )
+		formatString: 0.00
+		displayFolder: 2 Inventory
+		lineageTag: e82b4a32-f0b6-556d-819d-dcbb28967e72
+
+	/// Older-band median price as a share of the next younger band (cross-sectional proxy).
+	measure 'Median Price Retention' = MEDIAN ( Retention[retention_proxy] )
+		formatString: 0.0%
+		displayFolder: 2 Inventory
+		lineageTag: f829baab-09aa-5d55-b2e0-44a5d736633e
+
+	measure 'Average Price Retention' = AVERAGE ( Retention[retention_proxy] )
+		formatString: 0.0%
+		displayFolder: 2 Inventory
+		lineageTag: bd0c6c56-65ee-5003-b87c-0ce72e0721b5
+
+	measure 'Average Stability Score' = AVERAGE ( Segments[stability_score] )
+		formatString: 0.0
+		displayFolder: 2 Inventory
+		lineageTag: 5bc0aec0-e5b8-5f51-9105-4aad7a947f7c
+
+	measure 'Baseline MAE' = CALCULATE ( MAX ( PriceModels[baseline_mae] ), PriceModels[target] = "Raw price" )
+		formatString: ₹#,0
+		displayFolder: 3 Pricing
+		lineageTag: 7925b617-e5cd-52dc-b94b-36657945fa4a
+
+	measure 'Gradient Boosting MAE' = CALCULATE ( MAX ( PriceModels[mae] ), PriceModels[model] = "Gradient Boosting", PriceModels[target] = "Raw price" )
+		formatString: ₹#,0
+		displayFolder: 3 Pricing
+		lineageTag: 2a5ca6fb-82fc-5910-9cdd-339eb4fe4db3
+
+	/// Recomputed from the two MAE values; equals mae_improvement_pct in price_model_raw.csv.
+	measure 'Gradient Boosting MAE Reduction' = DIVIDE ( [Baseline MAE] - [Gradient Boosting MAE], [Baseline MAE] )
+		formatString: 0.00%
+		displayFolder: 3 Pricing
+		lineageTag: 65a993bb-062c-58a7-9faf-99a862389e48
+
+	measure 'Gradient Boosting R2' = CALCULATE ( MAX ( PriceModels[r2] ), PriceModels[model] = "Gradient Boosting", PriceModels[target] = "Raw price" )
+		formatString: 0.000
+		displayFolder: 3 Pricing
+		lineageTag: bece1e71-d35b-5f47-9303-23b6b1e6a72b
+
+	measure 'Model MAE' = MAX ( PriceModels[mae] )
+		formatString: ₹#,0
+		displayFolder: 3 Pricing
+		lineageTag: f1eedd2d-8ef7-5100-9bc4-d3a671f9aef8
+
+	measure 'Model MAE Reduction' = DIVIDE ( MAX ( PriceModels[mae_improvement_pct] ), 100 )
+		formatString: 0.0%
+		displayFolder: 3 Pricing
+		lineageTag: 069e324a-409e-569e-af8d-9e5fbd8b38c7
+
+	measure 'States Scored' = COUNTROWS ( States )
+		formatString: #,0
+		displayFolder: 4 Expansion
+		lineageTag: 21a903c8-dbdf-57b9-b17a-c0c95a5d6306
+
+	/// Expansion opportunity score (0-100): 65% matched registration volume, 35% brand-price proxy.
+	measure 'Expansion Score' = MAX ( States[expansion_score] )
+		formatString: 0.00
+		displayFolder: 4 Expansion
+		lineageTag: 384e5ca1-bb5d-5d83-9941-91194c7bded2
+
+	measure 'Top State' =
+			VAR t = TOPN ( 1, States, States[expansion_score], DESC )
+			RETURN MAXX ( t, States[state] )
+		displayFolder: 4 Expansion
+		lineageTag: 42896526-b295-514e-b0bd-fcba651d3472
+
+	measure 'Top 15 State Score' =
+			VAR r = RANKX ( ALL ( States[state] ), [Expansion Score], , DESC, DENSE )
+			RETURN IF ( r <= 15, [Expansion Score] )
+		formatString: 0.00
+		displayFolder: 4 Expansion
+		lineageTag: 7e67dc42-8ba7-52a0-afdb-28359bcb1da7
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+		lineageTag: 16fffb62-211b-5b5c-8d97-eea7a5124c2e
+
+	partition KPI = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source

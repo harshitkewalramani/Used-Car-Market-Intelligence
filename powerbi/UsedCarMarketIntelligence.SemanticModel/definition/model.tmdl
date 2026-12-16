@@ -1,0 +1,15 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	discourageImplicitMeasures
+
+ref table KPI
+ref table Listings
+ref table Segments
+ref table Retention
+ref table States
+ref table PriceModels
+ref table DimBrand
+ref table DimFuel
+ref table DimAgeBand

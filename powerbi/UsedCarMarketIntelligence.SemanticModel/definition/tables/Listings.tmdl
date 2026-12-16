@@ -1,0 +1,67 @@
+table Listings
+	lineageTag: f4ba4734-44ab-5da9-baf9-40f14140301f
+
+	column brand
+		dataType: string
+		summarizeBy: none
+		sourceColumn: brand
+		lineageTag: b07e18b2-89dc-5809-8676-e1187f0df8e9
+
+	column model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model
+		lineageTag: b188532e-ba85-53f2-92b7-05c9db5ad46c
+
+	column vehicle_age
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: vehicle_age
+		lineageTag: 7cdd3cc8-4f68-5cdf-9518-1e670cc521b7
+
+	column km_driven
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: km_driven
+		lineageTag: daf9d40b-b4e9-5b41-a6aa-fc037c24b375
+
+	column seller_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_type
+		lineageTag: 7615b5da-61a9-5e78-bf33-77765c0e232f
+
+	column fuel_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: fuel_type
+		lineageTag: 181c5fc8-4aef-5216-b4d6-9c4a00c85280
+
+	column transmission_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: transmission_type
+		lineageTag: e0f74903-7414-5cb9-be86-6d6c40500b9b
+
+	column selling_price
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: selling_price
+		lineageTag: 56985e8e-79c3-5740-a328-30b20bfd25f8
+
+	column age_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: age_band
+		lineageTag: 078593af-c338-5c7c-b9dd-796f0bc0e6dc
+
+	partition Listings = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectRoot & "data\cardekho_cleaned_for_project.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"brand", "model", "vehicle_age", "km_driven", "seller_type", "fuel_type", "transmission_type", "selling_price", "age_band"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"brand", type text}, {"model", type text}, {"vehicle_age", Int64.Type}, {"km_driven", Int64.Type}, {"seller_type", type text}, {"fuel_type", type text}, {"transmission_type", type text}, {"selling_price", Int64.Type}, {"age_band", type text}}, "en-US")
+				in
+				    Typed

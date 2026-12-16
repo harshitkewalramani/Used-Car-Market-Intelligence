@@ -1,0 +1,25 @@
+# No datasets or populated results in this publication.
+data/
+outputs/
+tableau/
+*.csv
+*.xlsx
+*.xls
+*.pbix
+*.pbit
+*.twbx
+*.abf
+*.duckdb
+*.sqlite
+*.png
+*.jpg
+*.pdf
+.env
+.env.*
+.venv/
+.cache/
+__pycache__/
+*.pyc
+**/.pbi/
+**/validation/expected_values.json
+**/validation/runtime_validation.json

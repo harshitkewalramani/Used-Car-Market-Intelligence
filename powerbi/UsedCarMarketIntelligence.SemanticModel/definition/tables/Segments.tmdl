@@ -1,0 +1,112 @@
+table Segments
+	lineageTag: 37e4d26a-5696-561a-80bf-5503cdd1e44c
+
+	column brand
+		dataType: string
+		summarizeBy: none
+		sourceColumn: brand
+		lineageTag: c1275ba3-3e24-5d58-b1fc-f2b185326aef
+
+	column age_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: age_band
+		lineageTag: e2bb4625-ce81-501c-bbb6-c4efc9ceb8f7
+
+	column fuel_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: fuel_type
+		lineageTag: ef005f8f-8927-5856-bc87-27484e3f093e
+
+	column listings
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: listings
+		lineageTag: 08442430-cddb-53a3-a31e-ec71bfe2ba5d
+
+	column median_price
+		dataType: double
+		formatString: ₹#,0
+		summarizeBy: none
+		sourceColumn: median_price
+		lineageTag: eabfb8a9-2773-5c3b-8ed8-04d4d261b952
+
+	column cv
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: cv
+		lineageTag: edcaaea2-b5a8-5d45-82ab-721341e3c1b0
+
+	column pricing_risk
+		dataType: string
+		summarizeBy: none
+		sourceColumn: pricing_risk
+		lineageTag: 198baa49-6781-5f2c-b264-c8d7ddaad1b1
+
+	column retention_proxy
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: retention_proxy
+		lineageTag: cb1ad420-023f-58d8-9cd1-f267c377ee4a
+
+	column retention_score
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: retention_score
+		lineageTag: d7021341-4882-5b6a-a9fa-354a042ee978
+
+	column price_score
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: price_score
+		lineageTag: 68a07f99-f3da-5f50-b8a0-2ce442def8e6
+
+	column volume_score
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: volume_score
+		lineageTag: 8b123c4b-e0a4-59ad-be88-5d9910f6bbf9
+
+	column stability_score
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: stability_score
+		lineageTag: 86dccec1-250c-57ca-b264-b0e5c448e077
+
+	column attractiveness_score
+		dataType: double
+		summarizeBy: none
+		sourceColumn: attractiveness_score
+		lineageTag: 521f4d29-e350-571c-88e9-16f99ea7ed9e
+
+	column priority
+		dataType: string
+		summarizeBy: none
+		sourceColumn: priority
+		lineageTag: f3933eed-2101-54f7-9ca8-2383eea2c202
+
+	column segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segment
+		lineageTag: 46416681-1af1-5924-8198-3e4afc8e03af
+
+	partition Segments = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectRoot & "outputs\reproduced\inventory_attractiveness_matrix.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"brand", "age_band", "fuel_type", "listings", "median_price", "cv", "pricing_risk", "retention_proxy", "retention_score", "price_score", "volume_score", "stability_score", "attractiveness_score", "priority"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"brand", type text}, {"age_band", type text}, {"fuel_type", type text}, {"listings", Int64.Type}, {"median_price", type number}, {"cv", type number}, {"pricing_risk", type text}, {"retention_proxy", type number}, {"retention_score", type number}, {"price_score", type number}, {"volume_score", type number}, {"stability_score", type number}, {"attractiveness_score", type number}, {"priority", type text}}, "en-US"),
+				    Labelled = Table.AddColumn(Typed, "segment", each [brand] & " | " & [age_band] & " | " & [fuel_type], type text)
+				in
+				    Labelled

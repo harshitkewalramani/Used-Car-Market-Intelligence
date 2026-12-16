@@ -1,0 +1,19 @@
+table DimBrand
+	lineageTag: f651d17a-9268-5f03-91f6-0ae6e4b33ecd
+
+	column brand
+		dataType: string
+		summarizeBy: none
+		sourceColumn: brand
+		lineageTag: a1f2a966-16fc-5e9e-9012-63f0da909590
+
+	partition DimBrand = m
+		mode: import
+		source =
+				let
+				    Read = (file as text, column as text) => Table.Column(Table.PromoteHeaders(Csv.Document(File.Contents(ProjectRoot & file), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])), column),
+				    Values = List.Sort(List.Distinct(Read("data\cardekho_cleaned_for_project.csv", "brand") & Read("outputs\reproduced\inventory_attractiveness_matrix.csv", "brand") & Read("outputs\reproduced\retention_analysis.csv", "brand"), Comparer.OrdinalIgnoreCase)),
+				    Source = Table.FromList(Values, Splitter.SplitByNothing(), {"brand"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"brand", type text}})
+				in
+				    Typed

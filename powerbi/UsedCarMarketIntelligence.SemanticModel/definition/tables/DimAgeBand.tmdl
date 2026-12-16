@@ -1,0 +1,28 @@
+table DimAgeBand
+	lineageTag: 6a3042c0-8a80-532e-a00e-cb7cc8c797d1
+
+	column age_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: age_band
+		sortByColumn: age_band_order
+		lineageTag: cd1a1893-d1d9-5d90-8951-615d2258aa3a
+
+	column age_band_order
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: age_band_order
+		lineageTag: 982f8da2-e4a1-52cd-bc3d-d492c16a14a2
+
+	partition DimAgeBand = m
+		mode: import
+		source =
+				let
+				    Read = (file as text, column as text) => Table.Column(Table.PromoteHeaders(Csv.Document(File.Contents(ProjectRoot & file), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])), column),
+				    Values = List.Sort(List.Distinct(Read("data\cardekho_cleaned_for_project.csv", "age_band") & Read("outputs\reproduced\inventory_attractiveness_matrix.csv", "age_band"), Comparer.OrdinalIgnoreCase)),
+				    Source = Table.FromList(Values, Splitter.SplitByNothing(), {"age_band"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"age_band", type text}}),
+				    Sorted = Table.AddColumn(Typed, "age_band_order", each Number.FromText(Text.Select(Text.BeforeDelimiter(Text.BeforeDelimiter([age_band], " "), "-"), {"0".."9"})), Int64.Type)
+				in
+				    Sorted

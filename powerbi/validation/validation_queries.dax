@@ -1,0 +1,52 @@
+// Each block starts with "// QUERY <name>"; expected values are in powerbi/validation/expected_values.json.
+// QUERY headline
+EVALUATE
+ROW (
+    "Total Listings", [Total Listings],
+    "Median Selling Price", [Median Selling Price],
+    "Average Vehicle Age", [Average Vehicle Age],
+    "Brands Listed", [Brands Listed],
+    "Dealer Listing Share", [Dealer Listing Share],
+    "Eligible Segments", [Eligible Segments],
+    "Top Segment Score", [Segment Score],
+    "Top Segment", [Top Segment],
+    "Green Segments", [Green Segments],
+    "Median Price Retention", [Median Price Retention],
+    "Baseline MAE", [Baseline MAE],
+    "Gradient Boosting MAE", [Gradient Boosting MAE],
+    "Gradient Boosting MAE Reduction", [Gradient Boosting MAE Reduction],
+    "Gradient Boosting R2", [Gradient Boosting R2],
+    "States Scored", [States Scored],
+    "Top State Score", [Expansion Score],
+    "Top State", [Top State]
+)
+// QUERY listings_by_brand
+EVALUATE SUMMARIZECOLUMNS ( DimBrand[brand], "listings", [Total Listings], "median_price", [Median Selling Price] )
+// QUERY listings_by_fuel
+EVALUATE SUMMARIZECOLUMNS ( DimFuel[fuel_type], "listings", [Total Listings], "median_price", [Median Selling Price] )
+// QUERY listings_by_vehicle_age
+EVALUATE SUMMARIZECOLUMNS ( Listings[vehicle_age], "listings", [Total Listings], "median_price", [Median Selling Price] )
+// QUERY median_by_age_band
+EVALUATE SUMMARIZECOLUMNS ( DimAgeBand[age_band], "listings", [Total Listings], "median_price", [Median Selling Price] )
+// QUERY segment_scores
+EVALUATE SUMMARIZECOLUMNS ( Segments[segment], "score", [Segment Score] )
+// QUERY state_scores
+EVALUATE SUMMARIZECOLUMNS ( States[state], "score", [Expansion Score], "registrations", [Vahan Registrations] )
+// QUERY model_mae
+EVALUATE SUMMARIZECOLUMNS ( PriceModels[model], PriceModels[target], "mae", [Model MAE], "mae_reduction", [Model MAE Reduction] )
+// QUERY filter_diesel_toyota
+// Slicer behaviour: one brand and fuel selection must filter both the listings and the segment tables.
+EVALUATE
+CALCULATETABLE (
+    ROW ( "listings", [Total Listings], "median_price", [Median Selling Price], "segments", [Eligible Segments], "top_segment", [Top Segment], "top_score", [Segment Score] ),
+    DimBrand[brand] = "Toyota",
+    DimFuel[fuel_type] = "Diesel"
+)
+// QUERY filter_age_3_5
+EVALUATE
+CALCULATETABLE (
+    ROW ( "listings", [Total Listings], "median_price", [Median Selling Price], "segments", [Eligible Segments], "top_segment", [Top Segment] ),
+    DimAgeBand[age_band] = "3-5 years"
+)
+// QUERY retention_by_brand
+EVALUATE SUMMARIZECOLUMNS ( DimBrand[brand], "avg_retention", [Average Price Retention] )
